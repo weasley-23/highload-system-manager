@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: wardrobe-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/wardrobe_test
+    username: wardrobe
+    password: wardrobe
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+  liquibase:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+# Disable Eureka for tests
+eureka:
+  client:
+    enabled: false
+
+# Disable Config Server for tests
+spring:
+  cloud:
+    config:
+      enabled: false
+
+# Feign client configuration for tests
+feign:
+  client:
+    config:
+      user-service:
+        url: http://localhost:8081
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10000
+        permittedNumberOfCallsInHalfOpenState: 3
+    instances:
+      user-service:
+        baseConfig: default
