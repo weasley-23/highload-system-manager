@@ -2,7 +2,7 @@ package com.example.wardrobeservice.exception;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.test.StepVerifier;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -58,6 +58,37 @@ class GlobalExceptionHandlerTest {
                 .assertNext(response -> {
                     assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
                     assertThat(response.getBody()).isEqualTo("Internal server error");
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    void handleResponseStatusException_shouldReturnStatusAndReason() {
+        ResponseStatusException exception = new ResponseStatusException(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "User service unavailable"
+        );
+
+        var responseMono = handler.handleResponseStatusException(exception);
+
+        StepVerifier.create(responseMono)
+                .assertNext(response -> {
+                    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+                    assertThat(response.getBody()).isEqualTo("User service unavailable");
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    void handleResponseStatusException_shouldUseDefaultBody_whenReasonIsNull() {
+        ResponseStatusException exception = new ResponseStatusException(HttpStatus.BAD_GATEWAY);
+
+        var responseMono = handler.handleResponseStatusException(exception);
+
+        StepVerifier.create(responseMono)
+                .assertNext(response -> {
+                    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY);
+                    assertThat(response.getBody()).isEqualTo("Error occurred");
                 })
                 .verifyComplete();
     }
